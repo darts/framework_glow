@@ -26,13 +26,6 @@ cd "$(dirname "$(realpath "$0")")"
 config=framework-glow.toml
 [[ -f $config ]] || config=../framework-glow.toml
 
-# The Python prototype would fight over the LED.
-if [[ -e /etc/systemd/system/pwr-led.service ]]; then
-    echo "Removing the Python prototype (pwr-led)."
-    systemctl disable --now pwr-led.service || true
-    rm -f /usr/local/bin/pwr-led /etc/systemd/system/pwr-led.service
-fi
-
 install -m 755 "$binary" "$BIN"
 sed "s|/usr/bin/|/usr/local/bin/|" framework-glow.service > "$UNIT"
 chmod 644 "$UNIT"

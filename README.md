@@ -3,9 +3,6 @@
 Shows battery level and fingerprint prompts on the Framework Laptop 13 power
 button LED. Linux only. Unofficial, and not affiliated with Framework.
 
-**Status:** early Python prototype. A Rust version with a config file, `.deb`
-packages and Nix support is planned.
-
 ## What the light means
 
 | Situation | Light |
@@ -26,37 +23,43 @@ packages and Nix support is planned.
 - A Framework Laptop 13 whose power LED appears at
   `/sys/class/leds/chromeos:multicolor:power` (`leds_cros_ec` kernel driver).
   Developed on the 12th gen Intel model; other models are untested.
-- systemd, UPower, and Python 3 with PyGObject (`python3-gi` on Debian and Ubuntu)
+- x86_64 Linux with systemd
 - `fprintd` for the fingerprint feedback
-
-Battery and charger names are currently fixed to `BAT1` and `ACAD`. Edit the
-top of `pwr_led.py` if yours differ.
 
 ## Install
 
-```
-sudo ./install.sh
-```
-
-## Uninstall
+With [mise](https://mise.jdx.dev) and a C compiler installed:
 
 ```
-sudo ./install.sh uninstall
+mise trust && mise install
+mise run install
 ```
 
-This removes the service and returns the LED to its default behaviour.
+To remove it, keeping your settings file:
+
+```
+mise run uninstall
+```
+
+## Settings
+
+Colours, thresholds and animations are in `/etc/framework-glow.toml`. After
+editing:
+
+```
+framework-glow --check
+sudo systemctl restart framework-glow
+```
 
 ## Development
 
 ```
-python3 -m unittest            # tests
-./pwr_led.py --dry-run         # print LED changes without making them
-sudo ./colour_test.sh          # step through the LED colours
-sudo ./animation_test.sh       # preview animations
+mise run test
+mise run lint
+mise run build
+cargo run -- --dry-run     # print LED changes without making them
+sudo ./colour_test.sh      # step through the LED colours (stop the service first)
 ```
-
-Stop the service before using the two preview scripts:
-`sudo systemctl stop pwr-led`.
 
 ## Licence
 

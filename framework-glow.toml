@@ -1,0 +1,34 @@
+# framework_glow settings. Restart the service after editing:
+#   sudo systemctl restart framework-glow
+#
+# Colours: red, yellow, green, white, amber.
+# Anything left out keeps the value shown here.
+
+# Lowest battery percentage for each colour. One colour must start at 0.
+# If you change this section, list every colour you want to use.
+[levels]
+red = 0
+yellow = 20
+green = 50
+white = 90
+
+# Each step is [colour, milliseconds]. Besides the colours above, a step can be
+# "off" or "battery" (the current battery colour). Use [] to turn one off.
+[animations]
+# Repeats while waiting for a finger.
+fingerprint_wait = [["white", 800], ["off", 100], ["white", 120], ["off", 100]]
+
+fingerprint_match = [["green", 800], ["white", 300]]
+
+# Also shown when a prompt times out or is cancelled.
+fingerprint_no_match = [
+    ["red", 110], ["off", 110],
+    ["red", 110], ["off", 110],
+    ["red", 110], ["off", 110],
+    ["white", 300],
+]
+
+charger_connected = [["battery", 250], ["off", 150], ["battery", 1500], ["off", 150]]
+
+# Plays once when the battery drains to the lowest level.
+battery_low = [["red", 300], ["off", 200], ["red", 300], ["off", 200], ["red", 300], ["off", 200]]

@@ -1,0 +1,18 @@
+[package]
+name = "framework-glow"
+version = "0.1.0"
+edition = "2024"
+description = "Battery level and fingerprint prompts on the Framework Laptop 13 power button LED"
+license = "MIT"
+repository = "https://github.com/darts/framework_glow"
+
+[dependencies]
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.55", default-features = false, features = ["rt", "macros", "signal", "time"] }
+toml = "1.2"
+zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy"] }
+
+[profile.release]
+lto = "thin"
+strip = true

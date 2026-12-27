@@ -1,0 +1,26 @@
+[tools]
+rust = { version = "1.101.0", profile = "minimal", components = "clippy,rustfmt", targets = "x86_64-unknown-linux-musl" }
+
+[env]
+GLOW_BIN = "target/x86_64-unknown-linux-musl/release/framework-glow"
+
+[tasks.test]
+description = "Run the tests"
+run = "cargo test --locked"
+
+[tasks.lint]
+description = "Check formatting and common mistakes"
+run = ["cargo fmt --check", "cargo clippy --locked --all-targets -- -D warnings"]
+
+[tasks.build]
+description = "Build the static release binary"
+run = "cargo build --locked --release --target x86_64-unknown-linux-musl"
+
+[tasks.install]
+description = "Build and install the service (asks for sudo)"
+depends = ["build"]
+run = "sudo packaging/install.sh $GLOW_BIN"
+
+[tasks.uninstall]
+description = "Remove the service (asks for sudo)"
+run = "sudo packaging/install.sh uninstall"

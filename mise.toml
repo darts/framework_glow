@@ -24,3 +24,8 @@ run = "sudo packaging/install.sh $GLOW_BIN"
 [tasks.uninstall]
 description = "Remove the service (asks for sudo)"
 run = "sudo packaging/install.sh uninstall"
+
+[tasks.nix-check]
+description = "Build the Nix package and test the NixOS module in a VM (needs Nix)"
+# Runs the VM as you, not as a Nix build user, so it can use /dev/kvm.
+run = "nix --extra-experimental-features 'nix-command flakes' run -L .#checks.x86_64-linux.nixos.driver"

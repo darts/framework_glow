@@ -28,6 +28,36 @@ button LED. Linux only. Unofficial, and not affiliated with Framework.
 
 ## Install
 
+### NixOS
+
+Add the flake input and module to your configuration:
+
+```nix
+{
+  inputs.framework-glow.url = "github:darts/framework_glow";
+
+  outputs = { nixpkgs, framework-glow, ... }: {
+    nixosConfigurations.my-laptop = nixpkgs.lib.nixosSystem {
+      modules = [
+        ./configuration.nix
+        framework-glow.nixosModules.default
+        {
+          services.framework-glow = {
+            enable = true;
+            # Optional. Same names as framework-glow.toml.
+            settings.levels = { red = 0; yellow = 25; green = 60; white = 95; };
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+Bad settings fail the rebuild. Set `enable = false` to remove it.
+
+### Other distros
+
 With [mise](https://mise.jdx.dev) and a C compiler installed:
 
 ```
@@ -43,6 +73,8 @@ mise run uninstall
 
 ## Settings
 
+On NixOS, use `services.framework-glow.settings` instead.
+
 Colours, thresholds and animations are in `/etc/framework-glow.toml`. After
 editing:
 
@@ -57,6 +89,7 @@ sudo systemctl restart framework-glow
 mise run test
 mise run lint
 mise run build
+mise run nix-check         # test the NixOS module in a VM (needs Nix and KVM)
 cargo run -- --dry-run     # print LED changes without making them
 sudo ./colour_test.sh      # step through the LED colours (stop the service first)
 ```

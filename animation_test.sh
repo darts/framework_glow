@@ -55,7 +55,7 @@ wink() {   # mostly lit, with two brief dips
 
 # --- one-off events ---
 match()    { show green; sleep 0.8; }
-no_match() { for _ in 1 2 3; do pulse red 0.1 0.1; done; sleep 0.2; }
+no_match() { for _ in 1 2 3; do pulse red 0.11 0.11; done; sleep 0.2; }
 plugged_in() {   # battery level, then settle on white
     pulse "$BASE" 0.25 0.15; pulse "$BASE" 1.5 0.15; show white; sleep 1
 }

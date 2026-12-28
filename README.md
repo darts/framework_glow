@@ -22,11 +22,37 @@ button LED. Linux only. Unofficial, and not affiliated with Framework.
 
 - A Framework Laptop 13 whose power LED appears at
   `/sys/class/leds/chromeos:multicolor:power` (`leds_cros_ec` kernel driver).
-  Developed on the 12th gen Intel model; other models are untested.
+  Developed on a 12th gen Intel model.
 - x86_64 Linux with systemd
 - `fprintd` for the fingerprint feedback
 
 ## Install
+
+### Debian, Ubuntu, Pop!_OS
+
+```
+curl -Lo /tmp/framework-glow.deb https://github.com/darts/framework_glow/releases/latest/download/framework-glow.deb
+sudo apt install /tmp/framework-glow.deb
+```
+
+Remove with `sudo apt remove framework-glow`.
+
+### Fedora
+
+```
+sudo dnf install https://github.com/darts/framework_glow/releases/latest/download/framework-glow.rpm
+```
+
+Remove with `sudo dnf remove framework-glow`.
+
+### Other distros
+
+```
+curl -L https://github.com/darts/framework_glow/releases/latest/download/framework-glow.tar.gz | tar xz
+sudo framework-glow/install.sh framework-glow/framework-glow
+```
+
+Remove with `sudo framework-glow/install.sh uninstall`.
 
 ### NixOS
 
@@ -56,21 +82,6 @@ Add the flake input and module to your configuration:
 
 Bad settings fail the rebuild. Set `enable = false` to remove it.
 
-### Other distros
-
-With [mise](https://mise.jdx.dev) and a C compiler installed:
-
-```
-mise trust && mise install
-mise run install
-```
-
-To remove it, keeping your settings file:
-
-```
-mise run uninstall
-```
-
 ## Settings
 
 On NixOS, use `services.framework-glow.settings` instead.
@@ -85,10 +96,13 @@ sudo systemctl restart framework-glow
 
 ## Development
 
+Needs [mise](https://mise.jdx.dev) and a C compiler. Run `mise trust && mise install` first.
+
 ```
+mise run install           # build from source and install
 mise run test
 mise run lint
-mise run build
+mise run package           # build the packages into dist/
 mise run nix-check         # test the NixOS module in a VM (needs Nix and KVM)
 cargo run -- --dry-run     # print LED changes without making them
 sudo ./colour_test.sh      # step through the LED colours (stop the service first)

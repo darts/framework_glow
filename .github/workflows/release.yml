@@ -1,0 +1,26 @@
+# Runs the tests, then publishes a release if the version in Cargo.toml is new.
+name: Release
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run test
+      - name: Publish if the version is new
+        run: |
+          tag="v$(mise exec -- cargo pkgid | sed 's/.*[#@]//')"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            mise run package
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --generate-notes
+          fi

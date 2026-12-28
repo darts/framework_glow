@@ -38,11 +38,10 @@ run = '''
 set -eu
 export VERSION=$(cargo pkgid | sed 's/.*[#@]//')
 rm -rf dist
-name=framework-glow-$VERSION-x86_64
-mkdir -p dist/$name
-nfpm package --config packaging/nfpm.yaml --packager deb --target dist/
-nfpm package --config packaging/nfpm.yaml --packager rpm --target dist/
-cp $GLOW_BIN packaging/install.sh packaging/framework-glow.service framework-glow.toml README.md LICENSE dist/$name/
-tar -C dist --owner=0 --group=0 -czf dist/$name.tar.gz $name
-rm -r dist/$name
+mkdir -p dist/framework-glow
+nfpm package --config packaging/nfpm.yaml --target dist/framework-glow.deb
+nfpm package --config packaging/nfpm.yaml --target dist/framework-glow.rpm
+cp $GLOW_BIN packaging/install.sh packaging/framework-glow.service framework-glow.toml README.md LICENSE dist/framework-glow/
+tar -C dist --owner=0 --group=0 -czf dist/framework-glow.tar.gz framework-glow
+rm -r dist/framework-glow
 '''

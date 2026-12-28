@@ -3,7 +3,7 @@ name: framework-glow
 arch: amd64
 version: ${VERSION}
 section: utils
-maintainer: darts <darts@users.noreply.github.com>
+maintainer: darts <senan.dart@gmail.com>
 description: |
   Battery level and fingerprint prompts on the power button LED
   Shows battery level and fingerprint prompts on the Framework Laptop 13
@@ -27,6 +27,7 @@ contents:
     dst: /usr/share/doc/framework-glow/copyright
     file_info: { mode: 0644 }
 scripts:
+  preinstall: packaging/preinstall.sh
   postinstall: packaging/postinstall.sh
   preremove: packaging/preremove.sh
   postremove: packaging/postremove.sh

@@ -1,5 +1,6 @@
 [tools]
 rust = { version = "1.101.0", profile = "minimal", components = "clippy,rustfmt", targets = "x86_64-unknown-linux-musl" }
+nfpm = "2.49.2"
 
 [env]
 GLOW_BIN = "target/x86_64-unknown-linux-musl/release/framework-glow"
@@ -29,3 +30,19 @@ run = "sudo packaging/install.sh uninstall"
 description = "Build the Nix package and test the NixOS module in a VM (needs Nix)"
 # Runs the VM as you, not as a Nix build user, so it can use /dev/kvm.
 run = "nix --extra-experimental-features 'nix-command flakes' run -L .#checks.x86_64-linux.nixos.driver"
+
+[tasks.package]
+description = "Build the .deb, .rpm and archive into dist/"
+depends = ["build"]
+run = '''
+set -eu
+export VERSION=$(cargo pkgid | sed 's/.*[#@]//')
+rm -rf dist
+name=framework-glow-$VERSION-x86_64
+mkdir -p dist/$name
+nfpm package --config packaging/nfpm.yaml --packager deb --target dist/
+nfpm package --config packaging/nfpm.yaml --packager rpm --target dist/
+cp $GLOW_BIN packaging/install.sh packaging/framework-glow.service framework-glow.toml README.md LICENSE dist/$name/
+tar -C dist --owner=0 --group=0 -czf dist/$name.tar.gz $name
+rm -r dist/$name
+'''

@@ -1,0 +1,32 @@
+# Builds the .deb and .rpm. VERSION and GLOW_BIN are set by `mise run package`.
+name: framework-glow
+arch: amd64
+version: ${VERSION}
+section: utils
+maintainer: darts <darts@users.noreply.github.com>
+description: |
+  Battery level and fingerprint prompts on the power button LED
+  Shows battery level and fingerprint prompts on the Framework Laptop 13
+  power button LED. Unofficial, and not affiliated with Framework.
+homepage: https://github.com/darts/framework_glow
+license: MIT
+recommends: [fprintd]
+contents:
+  - src: ${GLOW_BIN}
+    dst: /usr/bin/framework-glow
+    expand: true
+    file_info: { mode: 0755 }
+  - src: packaging/framework-glow.service
+    dst: /usr/lib/systemd/system/framework-glow.service
+    file_info: { mode: 0644 }
+  - src: framework-glow.toml
+    dst: /etc/framework-glow.toml
+    type: config|noreplace
+    file_info: { mode: 0644 }
+  - src: LICENSE
+    dst: /usr/share/doc/framework-glow/copyright
+    file_info: { mode: 0644 }
+scripts:
+  postinstall: packaging/postinstall.sh
+  preremove: packaging/preremove.sh
+  postremove: packaging/postremove.sh

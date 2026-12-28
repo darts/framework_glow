@@ -75,7 +75,8 @@ impl Light {
         let level = self.next_level(power.percent, power.charge);
         let was_level = self.level.replace(level);
         let was_plugged_in = self.plugged_in.replace(power.plugged_in);
-        if self.lid_closed != power.lid_closed {
+        // No level yet means we just started or woke up.
+        if self.lid_closed != power.lid_closed || was_level.is_none() {
             self.lid_closed = power.lid_closed;
             self.finish();
         }
@@ -119,7 +120,6 @@ impl Light {
 
     pub fn sleep(&mut self) {
         self.asleep = true;
-        self.waiting = false;
         self.finish();
     }
 
@@ -387,7 +387,6 @@ mod tests {
     #[test]
     fn sleep_hands_back_and_waking_rereads() {
         let mut light = started(ON_BATTERY);
-        light.finger_needed(true);
         light.sleep();
         assert_eq!((light.led(), light.deadline()), (Led::Auto, None));
         light.power(ON_BATTERY);
@@ -399,6 +398,28 @@ mod tests {
             ..ON_BATTERY
         });
         assert_eq!((light.led(), light.deadline()), (Led::On(White), None));
+    }
+
+    /// The lock screen can ask for a finger just before we hear about sleeping,
+    /// or just before we hear about waking (when the lid is opened).
+    #[test]
+    fn prompt_around_sleep_winks_after_waking() {
+        for prompt_before_sleep in [true, false] {
+            let mut light = started(ON_BATTERY);
+            if prompt_before_sleep {
+                light.finger_needed(true);
+            }
+            light.sleep();
+            light.finger_needed(true);
+            assert_eq!((light.led(), light.deadline()), (Led::Auto, None));
+            light.wake();
+            light.power(ON_BATTERY);
+            assert_eq!(
+                run(&mut light, 3),
+                [Led::On(White), Led::Off, Led::On(White)],
+                "prompt before sleep: {prompt_before_sleep}"
+            );
+        }
     }
 
     #[test]
